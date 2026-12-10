@@ -13,7 +13,7 @@ class Controll(Node):
     def __init__(self):
         super().__init__('Controll_Node')
 
-        self.KP = 0.14
+        self.KP = 0.13
         self.KI = 0.0005
         self.KD = 0.00022
         self.Vg = 3.0
@@ -58,7 +58,7 @@ class Controll(Node):
         self.robo_pos[1] = msg.y
         self.robo_pos[2] = msg.z
         self.renew_flag = 1
-        self.get_logger().info(f"{self.robo_pos}")
+        #self.get_logger().info(f"{self.robo_pos}")
         return
     
     def update_vel(self,msg):
@@ -84,10 +84,10 @@ class Controll(Node):
         else:
             goalidx = minidx + 8
 
-        if minidx > self.route_max - 12:
-            goalidxb = 11-(self.route_max - minidx)
+        if minidx > self.route_max - 18:
+            goalidxb = 17-(self.route_max - minidx)
         else:
-            goalidxb = minidx + 11
+            goalidxb = minidx + 17
         
         routex = self.route[goalidx] - self.robo_pos 
         goaltheta = np.arctan2(routex[1],routex[0])
@@ -119,7 +119,7 @@ class Controll(Node):
             output_s = -self.rad25
         
         v = np.linalg.norm([self.robo_vel[0],self.robo_vel[1]])
-        
+        self.get_logger().info(f'{v}m/s^2')
         
         out = AckermannDriveStamped()
         if v < 0.40:
