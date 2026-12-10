@@ -13,9 +13,8 @@ class Controll(Node):
     def __init__(self):
         super().__init__('Controll_Node')
 
-        self.K=np.array([[0.0,-0.0979],
-                         [-0.9902,0.0],
-                         [0.0,-0.1267]]) 
+        self.K = np.array([[-0.9902, 0.0,     0.0],
+                           [0.0,    -0.0979, -0.1267]])
         
         self.inte = 0
         self.rad25 = np.deg2rad(25)
@@ -102,11 +101,15 @@ class Controll(Node):
         ds = np.arctan2(np.sin(goaltheta - self.theta), np.cos(goaltheta - self.theta))
         dsb = np.arctan2(np.sin(goalthetab - self.theta), np.cos(goalthetab - self.theta))
         
-        X = np.array([routex[0],routex[1],ds])
-        u = self.K @ X
-        self.get_logger().info(f'Velocity_out: {u[0]}, Steering Angle_out: {u[1]}')
+        #　座標系をロボット固定に変換
+        R = np.array([[np.cos(self.theta), np.sin(self.theta)],
+                      [-np.sin(self.theta), np.cos(self.theta)]])
+        routex = R @ routex[:2]
         
-        v = np.linalg.norm([self.robo_vel[0],self.robo_vel[1]])
+        
+        v = np.linalg.norm(self.robo_vel[:2])
+        u = self.K @ np.array([routex[0],routex[1],ds])
+        
         out = AckermannDriveStamped()
         if v < 0.40:
             out.drive.steering_angle = 0.0
@@ -116,6 +119,8 @@ class Controll(Node):
         out.drive.speed = u[0]
         if out.drive.speed < 0.5:
             out.drive.speed = 0.5
+            
+        self.pub.publish(out)
         
         
         

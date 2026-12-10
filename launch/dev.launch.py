@@ -19,7 +19,7 @@ def generate_launch_description():
     )
     
     ntrip = PythonExpression([
-        "'ntrip://' + '", LaunchConfiguration('user_name'), "' + ':' + '", LaunchConfiguration('password'), "' + '@citgnss.taroz.net:2101/RTCM3'"
+        "'ntrip://' + '", LaunchConfiguration('user_name'), "' + ':' + '", LaunchConfiguration('password'), "' + '@taroz.net:2101/RTCM3'"
     ])
     return LaunchDescription([
         user_name_arg,
